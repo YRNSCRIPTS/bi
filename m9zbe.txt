@@ -1,0 +1,117 @@
+-- ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+-- Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 350, 0, 260)
+frame.Position = UDim2.new(0.35, 0, 0.35, 0)
+frame.BackgroundColor3 = Color3.fromRGB(10, 150, 140)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 15)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(0, 200, 180)
+stroke.Thickness = 2
+stroke.Parent = frame
+
+-- زر الإغلاق
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0,35,0,35)
+close.Position = UDim2.new(1,-40,0,5)
+close.Text = "X"
+close.BackgroundColor3 = Color3.fromRGB(0,100,90)
+close.TextColor3 = Color3.fromRGB(255,255,255)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 20
+close.Parent = frame
+Instance.new("UICorner", close).CornerRadius = UDim.new(0,8)
+
+-- مربع النص
+local inputBox = Instance.new("TextBox")
+inputBox.Size = UDim2.new(0, 300, 0, 50)
+inputBox.Position = UDim2.new(0.5, -150, 0.32, -25)
+inputBox.PlaceholderText = "اكتب الأمر هنا..."
+inputBox.Text = ""
+inputBox.BackgroundColor3 = Color3.fromRGB(0, 170, 150)
+inputBox.TextColor3 = Color3.fromRGB(255,255,255)
+inputBox.Font = Enum.Font.GothamBold
+inputBox.TextScaled = true
+inputBox.Parent = frame
+Instance.new("UICorner", inputBox).CornerRadius = UDim.new(0, 12)
+
+-- زر التبديل (Toggle)
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0,220,0,50)
+toggleButton.Position = UDim2.new(0.5,-110,0.65,-25)
+toggleButton.Text = "إيقاف"
+toggleButton.TextScaled = true
+toggleButton.BackgroundColor3 = Color3.fromRGB(0, 170, 150)
+toggleButton.TextColor3 = Color3.fromRGB(255,255,255)
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.Parent = frame
+Instance.new("UICorner", toggleButton).CornerRadius = UDim.new(0,12)
+
+-- إشعار عند تشغيل السكربت
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "حقوق يورانيومية",
+    Text = "هذا السكربت من صنع يورانيوم",
+    Icon = "rbxassetid://78999142858493",
+    Duration = 5
+})
+
+-- إرسال للجهتين (HDAdmin + ChatEvent)
+local spamming = false
+
+local function sendToBoth(text)
+    pcall(function()
+        -- إرسال لـ HDAdmin
+        game:GetService("ReplicatedStorage")
+            :WaitForChild("HDAdminHDClient")
+            :WaitForChild("Signals")
+            :WaitForChild("RequestCommandModification")
+            :InvokeServer(text)
+    end)
+    
+    pcall(function()
+        -- إرسال لـ ChatEvent
+        game:GetService("ReplicatedStorage")
+            :WaitForChild("RemoteEvents")
+            :WaitForChild("ChatEvent")
+            :FireServer(text)
+    end)
+end
+
+local function startSpam()
+    task.spawn(function()
+        while spamming do
+            local text = inputBox.Text
+            if text ~= "" then
+                sendToBoth(text)
+            end
+            task.wait(0.1)
+        end
+    end)
+end
+
+-- الضغط على زر التبديل
+toggleButton.MouseButton1Click:Connect(function()
+    spamming = not spamming
+
+    if spamming then
+        toggleButton.Text = "تشغيل"
+        toggleButton.BackgroundColor3 = Color3.fromRGB(0, 220, 200)
+        startSpam()
+    else
+        toggleButton.Text = "إيقاف"
+        toggleButton.BackgroundColor3 = Color3.fromRGB(0, 170, 150)
+    end
+end)
+
+close.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
